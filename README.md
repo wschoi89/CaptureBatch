@@ -12,7 +12,7 @@ the clipboard. Paste once and every screenshot is attached as its own image, in 
 
 - **One shortcut, many captures.** Press ⌃⇧4 (changeable), drag over an area, repeat as often as you like.
 - **One paste.** ⌘V in ChatGPT, Claude or Claude Code attaches every image separately.
-- **See before you paste.** The menu shows a thumbnail of every capture; remove the ones you don't want.
+- **See before you paste.** The menu shows your captures as a row of thumbnails; click ✕ to drop one.
 - **Starts fresh by itself.** A minute after your last capture the count resets to 0 and the next capture
   starts a new batch (the delay is adjustable). The previous batch stays on the clipboard until you copy
   something else.
@@ -79,9 +79,9 @@ long you have to add another capture to it.
 | Capture | ⌃⇧4, or **Capture** in the menu |
 | Paste the batch | ⌘V in any chat box (repeat to paste the same batch elsewhere) |
 | Start over | Wait a minute (the count goes back to 0), or press ⌃⇧0 / **New Batch** right away |
-| See what's in the batch | Open the menu: every capture is listed as a thumbnail |
-| Remove one capture | Hover its thumbnail → **Delete This Image** (or **Delete Last Image**) |
-| Look at a capture full size | Hover its thumbnail → **Open in Preview** |
+| See what's in the batch | Open the menu: your captures appear as a row of thumbnails |
+| Remove one capture | Click the ✕ on its thumbnail (or **Delete Last Image**) |
+| Look at a capture full size | Click its thumbnail (opens in Preview) |
 | Copy the batch again | **Copy Batch** (if something else replaced the clipboard) |
 
 One minute after the last capture the batch ends: the count goes back to 0, and the images stay on the

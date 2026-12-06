@@ -9,7 +9,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private var expiryTimer: Timer?
     private var thumbnails: [URL: NSImage] = [:]
-    private static let maxThumbnails = 12
+    private weak var thumbnailStrip: ThumbnailStripView?
+    private weak var countItem: NSMenuItem?
+    private var countTitle: String {
+        let n = store.images.count
+        return L("현재 묶음: \(n)장", n == 1 ? "Current batch: 1 image" : "Current batch: \(n) images")
+    }
     private var isCapturing = false
     private var hotKeyFailures: [Int] = []          // 1: capture, 2: new batch
     private var settingsWindow: ShortcutSettingsWindow?
@@ -133,7 +138,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         let n = store.images.count
 
-        menu.addItem(info(L("현재 묶음: \(n)장", n == 1 ? "Current batch: 1 image" : "Current batch: \(n) images")))
+        let count = info(countTitle)
+        menu.addItem(count)
+        countItem = count
         if n > 0 {
             if clipboardIsOurs, store.lastCopiedBatchID == store.batchID, copiedCount == n {
                 menu.addItem(info(L("클립보드에 복사됨 — ⌘V로 붙여넣기", "On the clipboard — paste with ⌘V")))
@@ -210,54 +217,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Thumbnails
 
-    /// One menu row per image: thumbnail + number. Hover for Open / Delete.
+    /// One row of thumbnails (click to open, ✕ to delete), updated in place while the menu stays open.
     private func addThumbnails(to menu: NSMenu) {
         menu.addItem(.separator())
+        let strip = ThumbnailStripView()
+        strip.onOpen = { [weak self] i in self?.openImage(at: i) }
+        strip.onDelete = { [weak self] i in self?.deleteImage(at: i) }
+        strip.update(images: store.images.map { thumbnail(for: $0) })
+        let row = NSMenuItem()
+        row.view = strip
+        menu.addItem(row)
+        thumbnailStrip = strip
         thumbnails = thumbnails.filter { store.images.contains($0.key) }   // drop deleted/old images
-        for (i, url) in store.images.prefix(Self.maxThumbnails).enumerated() {
-            let row = NSMenuItem(title: "\(i + 1)", action: nil, keyEquivalent: "")
-            row.image = thumbnail(for: url)
-            let sub = NSMenu()
-            let open = item(L("미리보기로 열기", "Open in Preview"), #selector(openImage(_:)))
-            open.representedObject = url
-            sub.addItem(open)
-            let del = item(L("이 장 삭제", "Delete This Image"), #selector(deleteImage(_:)))
-            del.representedObject = i
-            sub.addItem(del)
-            row.submenu = sub
-            menu.addItem(row)
-        }
-        if store.images.count > Self.maxThumbnails {
-            menu.addItem(info(L("외 \(store.images.count - Self.maxThumbnails)장", "+ \(store.images.count - Self.maxThumbnails) more")))
-        }
     }
 
-    /// Scaled to fit 96×54 pt (2× pixels for Retina), cached per file.
+    /// Scaled to fit the strip cell (2× pixels for Retina), cached per file.
     private func thumbnail(for url: URL) -> NSImage? {
         if let t = thumbnails[url] { return t }
         guard let src = NSImage(contentsOf: url), src.size.width > 0, src.size.height > 0 else { return nil }
-        let box = NSSize(width: 96, height: 54)
-        let scale = min(box.width / src.size.width, box.height / src.size.height)
+        let box = ThumbnailStripView.cell
+        let scale = min(box.width * 2 / src.size.width, box.height * 2 / src.size.height, 1)
         let size = NSSize(width: max(1, (src.size.width * scale).rounded()), height: max(1, (src.size.height * scale).rounded()))
-        let t = NSImage(size: size, flipped: false) { rect in
-            src.draw(in: rect)
-            NSColor.separatorColor.setStroke()
-            NSBezierPath(rect: rect.insetBy(dx: 0.5, dy: 0.5)).stroke()
-            return true
-        }
+        let t = NSImage(size: size, flipped: false) { rect in src.draw(in: rect); return true }
         thumbnails[url] = t
         return t
     }
 
-    @objc func openImage(_ sender: NSMenuItem) {
-        guard let url = sender.representedObject as? URL else { return }
-        NSWorkspace.shared.open(url)
+    private func openImage(at index: Int) {
+        guard store.images.indices.contains(index) else { return }
+        statusItem.menu?.cancelTracking()
+        NSWorkspace.shared.open(store.images[index])
     }
 
-    @objc func deleteImage(_ sender: NSMenuItem) {
-        guard let index = sender.representedObject as? Int, store.images.indices.contains(index) else { return }
+    private func deleteImage(at index: Int) {
+        guard store.images.indices.contains(index) else { return }
         let wasOurs = clipboardIsOurs
-        thumbnails = [:]                      // files were renumbered
+        thumbnails = [:]                      // files are renumbered
         store.remove(at: index)
         Log.write("deleted image \(index + 1); \(store.images.count) left")
         if store.images.isEmpty {
@@ -267,6 +262,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         scheduleExpiry()
         refreshStatus()
+        // Refresh the open menu in place.
+        if store.images.isEmpty {
+            statusItem.menu?.cancelTracking()
+        } else {
+            thumbnailStrip?.update(images: store.images.map { thumbnail(for: $0) })
+            countItem?.title = countTitle
+        }
     }
 
     private func info(_ title: String) -> NSMenuItem {
