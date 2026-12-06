@@ -4,7 +4,7 @@
 
 <p align="center">Take several screenshots, then attach them all to ChatGPT, Claude or Claude Code with a single ⌘V.</p>
 
-<!-- TODO: demo GIF — capture 3 areas with the shortcut, press ⌘V once in a chat box, 3 images attached -->
+<p align="center"><img src="docs/demo.gif" width="720" alt="Capture a chart, scroll down and capture a table, switch to Terminal and capture an error, then paste all three into an AI chat with one ⌘V"></p>
 
 Pasting screenshots into an AI chat one at a time is slow: capture, switch, paste, switch back, repeat.
 CaptureBatch is a small menu bar app that collects your captures into a batch and keeps the whole batch on

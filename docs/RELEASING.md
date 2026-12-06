@@ -35,3 +35,5 @@ security import ~/CaptureBatch-signing.p12 -k ~/Library/Keychains/login.keychain
 ## App icon
 
 `swift scripts/make-icon.swift` regenerates `Resources/AppIcon.icns` (and `AppIcon-512.png` for the README).
+
+`swift scripts/make-demo-gif.swift` regenerates `docs/demo.gif`, the illustrated demo at the top of the README.
