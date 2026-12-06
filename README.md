@@ -106,6 +106,7 @@ delay (30 seconds to 5 minutes, or never) in **Settings → Start New Batch Afte
 | Claude (web, Chrome) | ✅ every image attached, in order |
 | Claude Code (macOS Terminal) | ✅ with "Also Copy Paths as Text" on |
 | Claude Code (other terminals tested) | ✅ |
+| Codex CLI | ✅ |
 
 Tested on macOS 26. Reports for other apps, browsers and terminals are welcome (see [Feedback](#feedback)).
 
