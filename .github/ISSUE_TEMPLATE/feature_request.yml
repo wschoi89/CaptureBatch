@@ -1,0 +1,23 @@
+name: Suggest an idea
+description: A feature, an app that should work, or anything that would make CaptureBatch better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      placeholder: "Make it work when pasting into Slack."
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why? How would you use it?
+  - type: input
+    id: version
+    attributes:
+      label: CaptureBatch version
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version

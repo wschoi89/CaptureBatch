@@ -1,0 +1,51 @@
+name: Report a problem
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Opening it from the CaptureBatch menu (**Report a Problem…**) fills in the versions for you.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: "Captured 3 areas with ⌃⇧4, pressed ⌘V in ChatGPT, only 1 image was attached."
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: Where did you paste?
+      multiple: true
+      options:
+        - ChatGPT (web)
+        - ChatGPT (desktop app)
+        - Claude (web)
+        - Claude (desktop app)
+        - Claude Code
+        - Other (please describe above)
+  - type: input
+    id: client
+    attributes:
+      label: Browser or terminal
+      placeholder: "Chrome 157, Safari 26, Terminal, iTerm2, Ghostty…"
+  - type: input
+    id: version
+    attributes:
+      label: CaptureBatch version
+      placeholder: "0.2.0 (shown at the bottom of the CaptureBatch menu)"
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "macOS 26.1"
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (optional)
+      description: |
+        The last lines of `~/Library/Logs/CaptureBatch.log` help a lot. It contains file paths and event times, no image content.
+        Run `tail -30 ~/Library/Logs/CaptureBatch.log | pbcopy` in Terminal and paste here.
+      render: text
