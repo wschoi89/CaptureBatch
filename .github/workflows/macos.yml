@@ -1,0 +1,22 @@
+# Checks that the Mac app still compiles (Apple Silicon + Intel) on every change to it.
+# Release builds are still made locally with scripts/release.sh (they need the signing certificate).
+name: macOS
+
+on:
+  push:
+    branches: [main]
+    paths: ['Sources/**', 'Resources/**', 'build.sh', '.github/workflows/macos.yml']
+  pull_request:
+    paths: ['Sources/**', 'Resources/**', 'build.sh', '.github/workflows/macos.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (universal, ad-hoc signed)
+        run: ARCHS="arm64 x86_64" ./build.sh
