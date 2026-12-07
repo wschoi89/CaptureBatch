@@ -20,8 +20,13 @@ Useful context when judging the impact of an issue:
 
 - No network access: the app never sends images, clipboard contents or anything else anywhere. The only
   web links are menu items that open GitHub in your browser.
-- Permissions: Screen Recording only (for `/usr/sbin/screencapture`). Shortcuts use the Carbon hot key
-  API, so no Accessibility or Input Monitoring permission is requested.
+- Permissions: Screen Recording (for `/usr/sbin/screencapture`). Shortcuts use the Carbon hot key API, so
+  no Accessibility permission is requested. Input Monitoring is optional and only requested when you turn
+  on "New Batch After Pasting": a listen-only event tap compares each key press with ⌘V and nothing else;
+  it cannot block or change keys, and no key is stored or logged.
+- Windows: no permissions. A low-level keyboard hook compares each key press with Ctrl+V / Shift+Insert to
+  notice a paste; keys are passed on unchanged and nothing is stored or logged. Captures go to
+  `%LOCALAPPDATA%\CaptureBatch\batches` and are deleted after 24 hours.
 - Files: captures are stored in `~/Library/Caches/CaptureBatch/batches` and deleted after 24 hours. Logs go
   to `~/Library/Logs/CaptureBatch.log`.
 - `install.sh` only downloads `CaptureBatch.zip` from this repository's latest release, copies the app

@@ -20,4 +20,4 @@ body:
   - type: input
     id: macos
     attributes:
-      label: macOS version
+      label: macOS or Windows version

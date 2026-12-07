@@ -1,0 +1,35 @@
+# Builds the Windows app on every change to it, and attaches CaptureBatch-Windows.zip to each published release
+# (windows/install.ps1 downloads releases/latest/download/CaptureBatch-Windows.zip).
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ['windows/**', 'Resources/**', '.github/workflows/windows.yml']
+  pull_request:
+    paths: ['windows/**', 'Resources/**', '.github/workflows/windows.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: powershell
+        run: .\windows\build.ps1 -Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CaptureBatch-Windows
+          path: dist/CaptureBatch-Windows.zip
+      - name: Attach to release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/CaptureBatch-Windows.zip --clobber
