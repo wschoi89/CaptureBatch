@@ -31,6 +31,12 @@ security import ~/CaptureBatch-signing.p12 -k ~/Library/Keychains/login.keychain
 2. `scripts/release.sh` → `dist/CaptureBatch.dmg` and `dist/CaptureBatch.zip` (universal: Apple Silicon + Intel).
 3. Create a GitHub release `vX.Y.Z` and upload both files **with these exact names**
    (`install.sh` downloads `releases/latest/download/CaptureBatch.zip`).
+4. Publishing the release runs the **Windows** GitHub Actions workflow, which builds
+   `CaptureBatch-Windows.zip` (same version, read from `Resources/Info.plist`) and attaches it to the release
+   (`windows/install.ps1` downloads `releases/latest/download/CaptureBatch-Windows.zip`). Check that it
+   appears under the release assets. To build it by hand instead, run
+   `powershell -ExecutionPolicy Bypass -File windows\build.ps1 -Release` on Windows and upload
+   `dist\CaptureBatch-Windows.zip`.
 
 ## App icon
 

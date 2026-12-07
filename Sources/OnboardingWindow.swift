@@ -10,6 +10,8 @@ final class OnboardingWindow: NSWindow {
     private let relaunchButton = NSButton(title: "", target: nil, action: nil)
     private let captureStep = NSTextField(wrappingLabelWithString: "")
     private let pasteStep = NSTextField(wrappingLabelWithString: "")
+    private let pasteMonitorStatus = NSTextField(wrappingLabelWithString: "")
+    private let pasteMonitorButton = NSButton(title: "", target: nil, action: nil)
     private let loginCheckbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
     private var timer: Timer?
 
@@ -55,7 +57,13 @@ final class OnboardingWindow: NSWindow {
         let step2 = step("2", L("원하는 만큼 캡처", "Capture as many as you like"), body: [captureStep, shortcuts])
 
         // Step 3: paste
-        let step3 = step("3", L("한 번에 붙여넣기", "Paste them all at once"), body: [pasteStep])
+        pasteMonitorButton.title = L("입력 모니터링 허용…", "Allow Input Monitoring…")
+        pasteMonitorButton.target = self
+        pasteMonitorButton.action = #selector(pasteMonitorClicked)
+        pasteMonitorButton.bezelStyle = .rounded
+        pasteMonitorStatus.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        let step3 = step("3", L("한 번에 붙여넣기", "Paste them all at once"),
+                         body: [pasteStep, NSStackView(views: [pasteMonitorStatus, pasteMonitorButton])])
 
         let menuNote = NSTextField(wrappingLabelWithString: L(
             "메뉴 막대의 📷 아이콘에 현재 장수가 표시됩니다. 아이콘이 안 보이면 메뉴 막대가 꽉 찬 것일 수 있습니다(⌘를 누른 채 아이콘을 드래그해 정리).",
@@ -78,6 +86,7 @@ final class OnboardingWindow: NSWindow {
         stack.spacing = 16
         stack.edgeInsets = NSEdgeInsets(top: 22, left: 24, bottom: 20, right: 24)
         for v in [tagline, captureStep, pasteStep, menuNote, relaunchHint] { v.preferredMaxLayoutWidth = 400 }
+        pasteMonitorStatus.preferredMaxLayoutWidth = 250
         footer.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48).isActive = true
         contentView = stack
         center()
@@ -119,17 +128,37 @@ final class OnboardingWindow: NSWindow {
         }
         captureStep.stringValue = text
 
+        app.startPasteMonitor()
+        let watching = app.pasteMonitorRunning
         var paste = L("ChatGPT · Claude · Claude Code 입력창에서 ⌘V를 한 번 누르면 모든 캡처가 각각 첨부됩니다.",
                       "In ChatGPT, Claude or Claude Code, press ⌘V once: every capture is attached as its own image.")
         let newBatch = app.newBatchHotKey.display
+        if watching {
+            paste += " " + L("붙여넣으면 숫자가 0으로 돌아가고 다음 캡처부터 새 묶음이 시작됩니다(방금 묶음은 다른 걸 복사하기 전까지 다시 붙여넣을 수 있음).",
+                             "Once you paste, the count resets to 0 and the next capture starts a new batch (the pasted batch still pastes again until you copy something else).")
+        }
         if app.newBatchDelay > 0 {
             let d = durationText(app.newBatchDelay)
-            paste += " " + L("마지막 캡처하고 \(d) 뒤에는 숫자가 0으로 돌아가고 새 묶음이 시작됩니다(이전 묶음은 계속 붙여넣을 수 있음). 바로 새로 시작하려면 \(newBatch) 키를 누르세요.",
-                             "\(d) after your last capture the count resets to 0 and the next capture starts a new batch (the previous batch still pastes). Press \(newBatch) to start over right away.")
-        } else {
-            paste += " " + L("새 묶음을 시작하려면 \(newBatch) 키를 누르세요.", "Press \(newBatch) to start a new batch.")
+            paste += " " + (watching
+                ? L("붙여넣지 않아도 마지막 캡처하고 \(d) 뒤에는 새 묶음이 시작됩니다.", "Without a paste, a new batch starts \(d) after your last capture.")
+                : L("마지막 캡처하고 \(d) 뒤에는 숫자가 0으로 돌아가고 새 묶음이 시작됩니다(이전 묶음은 계속 붙여넣을 수 있음).",
+                    "\(d) after your last capture the count resets to 0 and the next capture starts a new batch (the previous batch still pastes)."))
         }
+        paste += " " + L("바로 새로 시작하려면 \(newBatch) 키를 누르세요.", "Press \(newBatch) to start over right away.")
         pasteStep.stringValue = paste
+
+        if watching {
+            pasteMonitorStatus.stringValue = L("✓ 붙여넣으면 자동으로 새 묶음", "✓ New batch after every paste")
+            pasteMonitorStatus.textColor = .systemGreen
+        } else if PasteMonitor.granted {
+            pasteMonitorStatus.stringValue = L("허용됨 — 앱을 다시 시작하면 적용됩니다", "Allowed — relaunch to apply")
+            pasteMonitorStatus.textColor = .systemOrange
+        } else {
+            pasteMonitorStatus.stringValue = L("붙여넣으면 바로 새 묶음을 시작하려면 (선택):", "To start a new batch as soon as you paste (optional):")
+            pasteMonitorStatus.textColor = .secondaryLabelColor
+        }
+        pasteMonitorButton.isHidden = watching
+        pasteMonitorButton.title = PasteMonitor.granted ? L("앱 다시 시작", "Relaunch") : L("입력 모니터링 허용…", "Allow Input Monitoring…")
         loginCheckbox.state = LoginItem.isEnabled ? .on : .off
     }
 
@@ -148,6 +177,10 @@ final class OnboardingWindow: NSWindow {
 
     @objc private func permissionClicked() { ScreenPermission.request() }
     @objc private func relaunchClicked() { relaunchApp() }
+    @objc private func pasteMonitorClicked() {
+        if PasteMonitor.granted { relaunchApp() } else { PasteMonitor.request() }
+        refresh()
+    }
 
     @objc private func loginClicked() {
         if LoginItem.needsApproval {

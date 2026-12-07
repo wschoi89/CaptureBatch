@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var hotKeyFailures: [Int] = []          // 1: capture, 2: new batch
     private var settingsWindow: ShortcutSettingsWindow?
     private var onboardingWindow: OnboardingWindow?
+    private lazy var pasteMonitor = PasteMonitor { [weak self] in self?.pasteDetected() }
 
     // MARK: Settings
 
@@ -87,9 +88,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
 
         registerHotKeys()
+        startPasteMonitor()
 
         refreshStatus()
-        Log.write("launch \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "?"): screen permission=\(ScreenPermission.granted)")
+        Log.write("launch \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "?"): screen permission=\(ScreenPermission.granted) input monitoring=\(PasteMonitor.granted)")
 
         if !defaults.bool(forKey: DefaultsKey.didShowOnboarding) || !ScreenPermission.granted {
             showOnboarding()
@@ -114,6 +116,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         onboardingWindow?.refresh()
     }
     func suspendHotKeys() { hotKeys.unregisterAll() }
+
+    /// Starts watching for ⌘V once Input Monitoring is allowed (called at launch, by the guide while it is
+    /// open, and before each capture, so a permission granted later takes effect without a relaunch if
+    /// macOS allows it).
+    func startPasteMonitor() { _ = pasteMonitor.start() }
+    var pasteMonitorRunning: Bool { pasteMonitor.isRunning }
+
+    @objc func enablePasteMonitor() {
+        if !PasteMonitor.granted { PasteMonitor.request() }
+        startPasteMonitor()
+        if !pasteMonitor.isRunning { showOnboarding() }
+    }
     func hotKeyFailed(_ id: Int) -> Bool { hotKeyFailures.contains(id) }
 
     // MARK: Windows
@@ -194,6 +208,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let delaysItem = NSMenuItem(title: L("새 묶음 시작 시간", "Start New Batch After"), action: nil, keyEquivalent: "")
         delaysItem.submenu = delays
         settings.addItem(delaysItem)
+        let paste = item(L("붙여넣으면 새 묶음", "New Batch After Pasting"), #selector(enablePasteMonitor))
+        paste.state = pasteMonitor.isRunning ? .on : .off
+        paste.isEnabled = !pasteMonitor.isRunning
+        settings.addItem(paste)
         let pt = item(L("경로 텍스트도 복사 (터미널용)", "Also Copy Paths as Text (for Terminal)"), #selector(togglePathText))
         pt.state = pathText ? .on : .off
         settings.addItem(pt)
@@ -296,6 +314,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func capture() {
         guard !isCapturing else { return }
+        startPasteMonitor()
         guard ScreenPermission.granted else {
             // Without permission screencapture records only the wallpaper; show the guide instead.
             showOnboarding()
@@ -422,6 +441,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func expireBatch() {
         guard !store.images.isEmpty else { return }
         Log.write("batch ended: \(Int(newBatchDelay))s since last capture (\(store.images.count) image(s) stay on the clipboard)")
+        store.startNew()
+        refreshStatus()
+    }
+
+    /// ⌘V somewhere while the pasteboard holds this batch: it has been pasted, so the next capture starts a
+    /// new batch. The pasteboard is left alone, so the same batch pastes again until something else is copied.
+    private func pasteDetected() {
+        guard !store.images.isEmpty, !isCapturing,
+              NSPasteboard.general.changeCount == ownChangeCount,
+              store.lastCopiedBatchID == store.batchID, copiedCount == store.images.count else { return }
+        Log.write("pasted: new batch (\(store.images.count) image(s) stay on the clipboard)")
+        expiryTimer?.invalidate()
+        expiryTimer = nil
         store.startNew()
         refreshStatus()
     }

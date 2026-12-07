@@ -30,7 +30,7 @@ body:
     id: client
     attributes:
       label: Browser or terminal
-      placeholder: "Chrome 157, Safari 26, Terminal, iTerm2, Ghostty…"
+      placeholder: "Chrome 157, Safari 26, Terminal, iTerm2, Ghostty, Windows Terminal…"
   - type: input
     id: version
     attributes:
@@ -39,8 +39,8 @@ body:
   - type: input
     id: macos
     attributes:
-      label: macOS version
-      placeholder: "macOS 26.1"
+      label: macOS or Windows version
+      placeholder: "macOS 26.1 / Windows 11 (10.0.26100)"
   - type: textarea
     id: log
     attributes:
@@ -48,4 +48,5 @@ body:
       description: |
         The last lines of `~/Library/Logs/CaptureBatch.log` help a lot. It contains file paths and event times, no image content.
         Run `tail -30 ~/Library/Logs/CaptureBatch.log | pbcopy` in Terminal and paste here.
+        On Windows: `Get-Content -Tail 30 $env:LOCALAPPDATA\CaptureBatch\CaptureBatch.log | Set-Clipboard` in PowerShell.
       render: text
