@@ -22,7 +22,7 @@ Useful context when judging the impact of an issue:
   web links are menu items that open GitHub in your browser.
 - Permissions: Screen Recording (for `/usr/sbin/screencapture`). Shortcuts use the Carbon hot key API, so
   no Accessibility permission is requested. Input Monitoring is optional (recommended in the first-run guide)
-  and only requested when you click **Allow Input Monitoring…** or turn on "New Batch After Pasting": a listen-only event tap compares each key press with ⌘V and nothing else;
+  and only requested when you click **Allow Input Monitoring…** or turn on "New Batch After Pasting": a listen-only event tap compares each key press with ⌘V / ⌃V and nothing else;
   it cannot block or change keys, and no key is stored or logged.
 - Windows: no permissions. A low-level keyboard hook compares each key press with Ctrl+V / Shift+Insert to
   notice a paste; keys are passed on unchanged and nothing is stored or logged. Captures go to
