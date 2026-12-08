@@ -65,8 +65,8 @@ A short guide opens on first launch:
 1. **Allow Screen Recording.** macOS requires it for any app that captures the screen. Click **Allow…**,
    turn on CaptureBatch in System Settings, then click **Relaunch**.
 2. **Allow paste detection (recommended).** Click **Allow Input Monitoring…** and turn on CaptureBatch, so that
-   a ⌘V paste starts a new batch right away. CaptureBatch relaunches by itself once it is allowed. It only checks
-   for ⌘V (see [How it works](#how-it-works)); you can skip this and new batches start by time instead.
+   a paste (⌘V, or ⌃V as Claude Code uses in a terminal) starts a new batch right away. CaptureBatch relaunches
+   by itself once it is allowed. It only checks for ⌘V and ⌃V (see [How it works](#how-it-works)); you can skip this and new batches start by time instead.
 3. **Capture.** Press **⌃⇧4** and drag over an area. Space picks a window, Esc cancels.
 4. **Paste.** Press **⌘V** once in your chat box.
 
@@ -98,7 +98,7 @@ delay (30 seconds to 5 minutes, or never) in **Settings → Start New Batch Afte
 - **Copy After Every Capture** (on): the clipboard always holds the whole batch. Turn off to copy only via
   **Copy Batch**.
 - **Start New Batch After** (1 minute): how long after the last capture the batch ends and the count resets.
-- **New Batch After Pasting**: asks for Input Monitoring permission, then every ⌘V of the batch ends it.
+- **New Batch After Pasting**: asks for Input Monitoring permission, then every ⌘V or ⌃V paste of the batch ends it.
 - **Also Copy Paths as Text (for Terminal)** (on): needed for Claude Code in macOS Terminal (see below).
 - **Open at Login**.
 
@@ -127,8 +127,8 @@ Tested on macOS 26. Reports for other apps, browsers and terminals are welcome (
   Browsers attach the files and ignore the text.
 - Watching the clipboard cannot tell when you paste: macOS and other apps read it right after every copy,
   which looks the same as a paste. So, with Input Monitoring allowed, CaptureBatch notices the ⌘V key press
-  itself through a listen-only event tap: it cannot block or change keys, compares each key press with ⌘V
-  only, and stores or logs nothing. It ends the batch only if the clipboard still holds it. Without the
+  itself (⌃V too, which Claude Code and Codex use to paste images in a terminal) through a listen-only event
+  tap: it cannot block or change keys, compares each key press with ⌘V / ⌃V only, and stores or logs nothing. It ends the batch only if the clipboard still holds it. Without the
   permission, new batches are based on time.
 - Global shortcuts use the Carbon hot key API: no Accessibility permission, and normal keys are never
   intercepted.
@@ -197,7 +197,7 @@ powershell -ExecutionPolicy Bypass -File windows\build.ps1     # → windows\bui
 | Shortcuts | ⌃⇧4 capture, ⌃⇧0 new batch | Ctrl+Shift+4 capture, Ctrl+Shift+0 new batch |
 | Paste | ⌘V | Ctrl+V |
 | Area selection | macOS `screencapture` | CaptureBatch's own overlay: the screen freezes, drag over an area; Space picks a window, Esc or right-click cancels |
-| Permission | Screen Recording; Input Monitoring (optional, for a new batch after ⌘V) | none needed |
+| Permission | Screen Recording; Input Monitoring (optional, for a new batch after ⌘V / ⌃V) | none needed |
 | After a paste | needs Input Monitoring | always: Ctrl+V, Ctrl+Shift+V or Shift+Insert ends the batch |
 | Count | next to the menu bar icon | inside the tray icon (a camera when the batch is empty) |
 | Images | `~/Library/Caches/CaptureBatch/batches/` | `%LOCALAPPDATA%\CaptureBatch\batches\` |

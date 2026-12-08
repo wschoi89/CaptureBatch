@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 
 enum Config {
     /// Default for "Start New Batch After": a capture this long after the previous one starts a new batch.
-    /// A paste (⌘V, see PasteMonitor) also starts a new batch when Input Monitoring is allowed. Watching the
+    /// A paste (⌘V or ⌃V, see PasteMonitor) also starts a new batch when Input Monitoring is allowed. Watching the
     /// pasteboard cannot detect it: macOS / other apps read the clipboard right after every copy, so a lazy
     /// pasteboard provider cannot tell a real ⌘V from a background read.
     static let defaultNewBatchDelay: TimeInterval = 60

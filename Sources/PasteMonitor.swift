@@ -1,11 +1,12 @@
 import AppKit
 import Carbon.HIToolbox
 
-/// Notices ⌘V (also ⌥⇧⌘V) in any app, so the batch can start over once it has been pasted. Reading the
+/// Notices ⌘V or ⌃V (also with ⌥/⇧) in any app, so the batch can start over once it has been pasted. Reading the
 /// pasteboard is no signal (macOS and other apps read it right after every copy), but the key press is.
 ///
 /// A listen-only event tap: it needs Input Monitoring permission (not Accessibility), cannot change or block
-/// any key, and only compares each key press against ⌘V. Nothing is stored or logged.
+/// any key, and only compares each key press against ⌘V / ⌃V. Nothing is stored or logged.
+/// ⌃V counts because Claude Code and Codex in a terminal paste images with it.
 /// Without the permission CaptureBatch works as before and starts new batches by time only.
 final class PasteMonitor {
     private var tap: CFMachPort?
@@ -49,7 +50,7 @@ final class PasteMonitor {
             case .keyDown:
                 let flags = event.flags
                 if event.getIntegerValueField(.keyboardEventKeycode) == Int64(kVK_ANSI_V),
-                   flags.contains(.maskCommand), !flags.contains(.maskControl),
+                   flags.contains(.maskCommand) != flags.contains(.maskControl),
                    event.getIntegerValueField(.keyboardEventAutorepeat) == 0 {
                     DispatchQueue.main.async { monitor.onPaste() }
                 }

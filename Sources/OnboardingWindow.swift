@@ -57,8 +57,8 @@ final class OnboardingWindow: NSWindow {
         pasteMonitorButton.action = #selector(pasteMonitorClicked)
         pasteMonitorButton.bezelStyle = .rounded
         let pasteMonitorInfo = NSTextField(wrappingLabelWithString: L(
-            "⌘V로 붙여넣으면 바로 새 묶음이 시작됩니다. CaptureBatch는 ⌘V가 눌렸는지만 확인하며, 다른 키는 기록하거나 저장하지 않습니다.",
-            "A ⌘V paste starts a new batch right away. CaptureBatch only checks whether ⌘V was pressed; no other key is recorded or stored."))
+            "⌘V(터미널은 ⌃V)로 붙여넣으면 바로 새 묶음이 시작됩니다. CaptureBatch는 ⌘V·⌃V가 눌렸는지만 확인하며, 다른 키는 기록하거나 저장하지 않습니다.",
+            "A ⌘V paste (⌃V in a terminal) starts a new batch right away. CaptureBatch only checks whether ⌘V or ⌃V was pressed; no other key is recorded or stored."))
         pasteMonitorInfo.textColor = .secondaryLabelColor
         pasteMonitorInfo.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         pasteMonitorInfo.preferredMaxLayoutWidth = 400

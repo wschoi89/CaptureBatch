@@ -119,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     func suspendHotKeys() { hotKeys.unregisterAll() }
 
-    /// Starts watching for ⌘V once Input Monitoring is allowed (called at launch, by the guide while it is
+    /// Starts watching for ⌘V / ⌃V once Input Monitoring is allowed (called at launch, by the guide while it is
     /// open, and before each capture, so a permission granted later takes effect without a relaunch if
     /// macOS allows it).
     /// Not after asking for the permission in this process: the guide relaunches instead (see PasteMonitor).
@@ -451,7 +451,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refreshStatus()
     }
 
-    /// ⌘V somewhere while the pasteboard holds this batch: it has been pasted, so the next capture starts a
+    /// ⌘V or ⌃V somewhere while the pasteboard holds this batch: it has been pasted, so the next capture starts a
     /// new batch. The pasteboard is left alone, so the same batch pastes again until something else is copied.
     private func pasteDetected() {
         guard !store.images.isEmpty, !isCapturing,
