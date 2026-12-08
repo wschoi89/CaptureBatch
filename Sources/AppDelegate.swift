@@ -93,7 +93,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refreshStatus()
         Log.write("launch \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "?"): screen permission=\(ScreenPermission.granted) input monitoring=\(PasteMonitor.granted)")
 
-        if !defaults.bool(forKey: DefaultsKey.didShowOnboarding) || !ScreenPermission.granted {
+        let reopenGuide = defaults.bool(forKey: DefaultsKey.showGuideAfterRelaunch)
+        defaults.removeObject(forKey: DefaultsKey.showGuideAfterRelaunch)
+        if reopenGuide || !defaults.bool(forKey: DefaultsKey.didShowOnboarding) || !ScreenPermission.granted {
             showOnboarding()
         }
     }
@@ -120,13 +122,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Starts watching for ⌘V once Input Monitoring is allowed (called at launch, by the guide while it is
     /// open, and before each capture, so a permission granted later takes effect without a relaunch if
     /// macOS allows it).
-    func startPasteMonitor() { _ = pasteMonitor.start() }
+    /// Not after asking for the permission in this process: the guide relaunches instead (see PasteMonitor).
+    func startPasteMonitor() {
+        if PasteMonitor.requestedThisSession { return }
+        _ = pasteMonitor.start()
+    }
     var pasteMonitorRunning: Bool { pasteMonitor.isRunning }
 
     @objc func enablePasteMonitor() {
         if !PasteMonitor.granted { PasteMonitor.request() }
         startPasteMonitor()
-        if !pasteMonitor.isRunning { showOnboarding() }
+        if !pasteMonitor.isRunning { showOnboarding() }  // the guide relaunches once the permission is granted
     }
     func hotKeyFailed(_ id: Int) -> Bool { hotKeyFailures.contains(id) }
 

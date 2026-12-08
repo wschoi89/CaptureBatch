@@ -15,6 +15,9 @@ final class PasteMonitor {
     init(onPaste: @escaping () -> Void) { self.onPaste = onPaste }
 
     static var granted: Bool { CGPreflightListenEventAccess() }
+    /// Set when this process asked for the permission while it was not granted. An event tap made in the same
+    /// process after the grant did not always receive key presses, so the guide relaunches once it is granted.
+    static private(set) var requestedThisSession = false
     var isRunning: Bool { tap != nil }
 
     /// Ask the system first (that adds CaptureBatch to the Input Monitoring list); if we asked before,
@@ -23,6 +26,7 @@ final class PasteMonitor {
         let d = UserDefaults.standard
         let askedBefore = d.bool(forKey: DefaultsKey.didRequestInputMonitoring)
         d.set(true, forKey: DefaultsKey.didRequestInputMonitoring)
+        if !Self.granted { requestedThisSession = true }
         let granted = CGRequestListenEventAccess()
         Log.write("input monitoring requested: granted=\(granted) askedBefore=\(askedBefore)")
         if !granted && askedBefore { NSWorkspace.shared.open(Config.inputMonitoringSettingsURL) }
