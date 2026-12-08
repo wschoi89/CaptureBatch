@@ -37,6 +37,7 @@ enum DefaultsKey {
     static let didRequestScreenCapture = "didRequestScreenCapture"
     static let didRequestInputMonitoring = "didRequestInputMonitoring"
     static let didShowOnboarding = "didShowOnboarding"
+    static let showGuideAfterRelaunch = "showGuideAfterRelaunch"
 }
 
 /// UI language: Korean if it is the user's first preferred language, otherwise English.

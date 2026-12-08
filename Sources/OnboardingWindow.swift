@@ -51,19 +51,27 @@ final class OnboardingWindow: NSWindow {
                          body: [NSStackView(views: [permissionStatus, permissionButton]),
                                 NSStackView(views: [relaunchHint, relaunchButton])])
 
-        // Step 2: capture
-        let shortcuts = NSButton(title: L("단축키 바꾸기…", "Change Shortcut…"), target: app, action: #selector(AppDelegate.openShortcutSettings))
-        shortcuts.bezelStyle = .rounded
-        let step2 = step("2", L("원하는 만큼 캡처", "Capture as many as you like"), body: [captureStep, shortcuts])
-
-        // Step 3: paste
+        // Step 2: paste detection (recommended)
         pasteMonitorButton.title = L("입력 모니터링 허용…", "Allow Input Monitoring…")
         pasteMonitorButton.target = self
         pasteMonitorButton.action = #selector(pasteMonitorClicked)
         pasteMonitorButton.bezelStyle = .rounded
-        pasteMonitorStatus.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        let step3 = step("3", L("한 번에 붙여넣기", "Paste them all at once"),
-                         body: [pasteStep, NSStackView(views: [pasteMonitorStatus, pasteMonitorButton])])
+        let pasteMonitorInfo = NSTextField(wrappingLabelWithString: L(
+            "⌘V로 붙여넣으면 바로 새 묶음이 시작됩니다. CaptureBatch는 ⌘V가 눌렸는지만 확인하며, 다른 키는 기록하거나 저장하지 않습니다.",
+            "A ⌘V paste starts a new batch right away. CaptureBatch only checks whether ⌘V was pressed; no other key is recorded or stored."))
+        pasteMonitorInfo.textColor = .secondaryLabelColor
+        pasteMonitorInfo.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        pasteMonitorInfo.preferredMaxLayoutWidth = 400
+        let step2 = step("2", L("붙여넣기 감지 허용 (권장)", "Allow paste detection (recommended)"),
+                         body: [pasteMonitorInfo, NSStackView(views: [pasteMonitorStatus, pasteMonitorButton])])
+
+        // Step 3: capture
+        let shortcuts = NSButton(title: L("단축키 바꾸기…", "Change Shortcut…"), target: app, action: #selector(AppDelegate.openShortcutSettings))
+        shortcuts.bezelStyle = .rounded
+        let step3 = step("3", L("원하는 만큼 캡처", "Capture as many as you like"), body: [captureStep, shortcuts])
+
+        // Step 4: paste
+        let step4 = step("4", L("한 번에 붙여넣기", "Paste them all at once"), body: [pasteStep])
 
         let menuNote = NSTextField(wrappingLabelWithString: L(
             "메뉴 막대의 📷 아이콘에 현재 장수가 표시됩니다. 아이콘이 안 보이면 메뉴 막대가 꽉 찬 것일 수 있습니다(⌘를 누른 채 아이콘을 드래그해 정리).",
@@ -80,13 +88,14 @@ final class OnboardingWindow: NSWindow {
         let footer = NSStackView(views: [loginCheckbox, NSView(), done])
         footer.distribution = .fill
 
-        let stack = NSStackView(views: [header, step1, step2, step3, menuNote, footer])
+        let stack = NSStackView(views: [header, step1, step2, step3, step4, menuNote, footer])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 16
         stack.edgeInsets = NSEdgeInsets(top: 22, left: 24, bottom: 20, right: 24)
         for v in [tagline, captureStep, pasteStep, menuNote, relaunchHint] { v.preferredMaxLayoutWidth = 400 }
         pasteMonitorStatus.preferredMaxLayoutWidth = 250
+        pasteMonitorStatus.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         footer.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48).isActive = true
         contentView = stack
         center()
@@ -128,6 +137,14 @@ final class OnboardingWindow: NSWindow {
         }
         captureStep.stringValue = text
 
+        // Granted in System Settings after we asked: relaunch once so the new process gets key events,
+        // and reopen this guide so the user sees it worked.
+        if PasteMonitor.requestedThisSession && PasteMonitor.granted && !app.pasteMonitorRunning {
+            UserDefaults.standard.set(true, forKey: DefaultsKey.showGuideAfterRelaunch)
+            Log.write("input monitoring granted: relaunching")
+            relaunchApp()
+            return
+        }
         app.startPasteMonitor()
         let watching = app.pasteMonitorRunning
         var paste = L("ChatGPT · Claude · Claude Code 입력창에서 ⌘V를 한 번 누르면 모든 캡처가 각각 첨부됩니다.",
@@ -154,8 +171,8 @@ final class OnboardingWindow: NSWindow {
             pasteMonitorStatus.stringValue = L("허용됨 — 앱을 다시 시작하면 적용됩니다", "Allowed — relaunch to apply")
             pasteMonitorStatus.textColor = .systemOrange
         } else {
-            pasteMonitorStatus.stringValue = L("붙여넣으면 바로 새 묶음을 시작하려면 (선택):", "To start a new batch as soon as you paste (optional):")
-            pasteMonitorStatus.textColor = .secondaryLabelColor
+            pasteMonitorStatus.stringValue = L("아직 허용되지 않음", "Not allowed yet")
+            pasteMonitorStatus.textColor = .systemOrange
         }
         pasteMonitorButton.isHidden = watching
         pasteMonitorButton.title = PasteMonitor.granted ? L("앱 다시 시작", "Relaunch") : L("입력 모니터링 허용…", "Allow Input Monitoring…")

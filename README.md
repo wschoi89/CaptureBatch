@@ -14,7 +14,7 @@ the clipboard. Paste once and every screenshot is attached as its own image, in 
 - **One paste.** ⌘V in ChatGPT, Claude or Claude Code attaches every image separately.
 - **See before you paste.** The menu shows your captures as a row of thumbnails; click ✕ to drop one.
 - **Starts fresh by itself.** Once you paste, the count resets to 0 and the next capture starts a new batch
-  (on the Mac this needs the optional Input Monitoring permission). Without a paste, the same happens a minute
+  (on the Mac this needs the Input Monitoring permission, recommended in the first-run guide). Without a paste, the same happens a minute
   after your last capture (adjustable). The pasted batch stays on the clipboard until you copy something else.
 - **Tiny and private.** Under 1 MB, no dependencies, no network access, no account. Your images never
   leave your Mac.
@@ -64,9 +64,11 @@ A short guide opens on first launch:
 
 1. **Allow Screen Recording.** macOS requires it for any app that captures the screen. Click **Allow…**,
    turn on CaptureBatch in System Settings, then click **Relaunch**.
-2. **Capture.** Press **⌃⇧4** and drag over an area. Space picks a window, Esc cancels.
-3. **Paste.** Press **⌘V** once in your chat box. Optionally click **Allow Input Monitoring…** so that a
-   paste starts a new batch right away (see [How it works](#how-it-works)).
+2. **Allow paste detection (recommended).** Click **Allow Input Monitoring…** and turn on CaptureBatch, so that
+   a ⌘V paste starts a new batch right away. CaptureBatch relaunches by itself once it is allowed. It only checks
+   for ⌘V (see [How it works](#how-it-works)); you can skip this and new batches start by time instead.
+3. **Capture.** Press **⌃⇧4** and drag over an area. Space picks a window, Esc cancels.
+4. **Paste.** Press **⌘V** once in your chat box.
 
 Optionally tick **Open at login**. Opening CaptureBatch again (from Finder or Spotlight) shows the guide again.
 
